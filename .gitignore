@@ -1,0 +1,10 @@
+build/
+*.o
+*.a
+*.out
+test_asan
+crash_asan
+test_tsan
+.vscode/
+.idea/
+.DS_Store

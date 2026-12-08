@@ -1,0 +1,29 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        config: [release, asan-ubsan, tsan]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Release build + tests + crash test
+        if: matrix.config == 'release'
+        run: make check
+      - name: ASan + UBSan (unit + crash tests)
+        if: matrix.config == 'asan-ubsan'
+        run: |
+          make asan
+          build/test_asan
+          build/crash_asan 10
+      - name: ThreadSanitizer (unit tests)
+        if: matrix.config == 'tsan'
+        run: |
+          make tsan
+          build/test_tsan
